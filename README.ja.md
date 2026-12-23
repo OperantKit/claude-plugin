@@ -10,7 +10,7 @@ Claude Code 用のプラグインです。オペラント条件づけやレス�
 
 ## インストール
 
-1. [operantkit-mcp の README](https://github.com/OperantKit/operantkit-mcp#installation) のとおりに `operantkit-mcp` とその依存を入れます (Python 3.11 以上。各パッケージはまだ PyPI に登録されていません)。Claude Code の起動時に `operantkit-mcp` コマンドが `PATH` 上にある必要があります。
+1. サーバを PyPI から `pip install operantkit-mcp` で入れます (Python 3.11 以上)。Claude Code の起動時に `operantkit-mcp` コマンドが `PATH` 上にある必要があります。
 2. marketplace を追加し、プラグインを入れます:
 
 ```bash

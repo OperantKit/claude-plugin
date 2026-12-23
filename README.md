@@ -10,7 +10,7 @@ This is a plugin for Claude Code that lets Claude design, check, and simulate re
 
 ## Installation
 
-1. Install `operantkit-mcp` and its dependencies as described in the [operantkit-mcp README](https://github.com/OperantKit/operantkit-mcp#installation) (Python 3.11 or newer; the packages are not on PyPI yet). The `operantkit-mcp` command must be on your `PATH` when Claude Code starts.
+1. Install the server from PyPI with `pip install operantkit-mcp` (Python 3.11 or newer). The `operantkit-mcp` command must be on your `PATH` when Claude Code starts.
 2. Add the marketplace and install the plugin:
 
 ```bash
