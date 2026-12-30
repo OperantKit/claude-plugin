@@ -24,9 +24,9 @@ VI 60-s @algorithm("fleshler-hoffman", n=12, seed=42)
 Conc(VI 30-s, VI 60-s, COD=2-s)     -- canonical: Conc(VI30s, VI60s, COD=2s)
 ```
 
-`simulate("Conc(VI30s, VI60s, COD=2s)", exit_time=3600, seed=0)` returns responses and reinforcers per operandum (one Poisson responder per component). `dsl_to_method` writes: "Responses were reinforced under a concurrent VI 30-s VI 60-s schedule. A 2-s changeover delay was in effect."
+`simulate("Conc(VI30s, VI60s, COD=2s) @algorithm(\"fleshler-hoffman\", seed=1)", exit_time=3600, seed=0)` returns responses and reinforcers per operandum (one Poisson responder per component). `dsl_to_method` writes: "Responses were reinforced under a concurrent VI 30-s VI 60-s schedule. A 2-s changeover delay was in effect."
 
-The two virtual responders respond independently, so changeovers are frequent and the COD withholds most reinforcers (seed 0, 1 h: 11 and 4 reinforcers with `COD=2s`, 115 and 58 without). Compare both before reading a matching result from the simulation.
+The two virtual responders respond independently, so changeovers are frequent and the COD withholds many reinforcers (1 h with both seeds fixed as above: 62 and 42 reinforcers with `COD=2s`, 115 and 59 without). Compare both before reading a matching result from the simulation.
 
 ## 4. Multiple schedule with extinction (discrimination training)
 

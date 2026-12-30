@@ -2,63 +2,55 @@
 
 :jp: [日本語版 README](README.ja.md)
 
-This is a plugin for Claude Code that lets Claude design, check, and simulate reinforcement schedules with [OperantKit](https://github.com/OperantKit) when you talk to it about an operant or respondent conditioning experiment. It installs two things: a skill that teaches Claude the [contingency-dsl](https://github.com/OperantKit/contingency-dsl) notation (for example `Conc(VI 30-s, VI 60-s, COD=2-s)`) and tells it to check schedules with OperantKit instead of writing its own schedule code, and the configuration that starts the [operantkit-mcp](https://github.com/OperantKit/operantkit-mcp) server.
+**Ask in the words of your experiment, and Claude builds the schedule and runs it.** A plugin for Claude Code that teaches Claude to design, check, and simulate reinforcement schedules with OperantKit instead of writing its own code.
 
-- **Claude writes the schedule as one expression and has it checked,** instead of improvising FR or VI code in each answer.
-- **Simulations and Method-section paragraphs come from OperantKit,** so the numbers and wording are reproducible.
-- **One install** gives you both the instructions for Claude and the server; this repository is both the plugin and its marketplace.
+> Design a concurrent VI 30-s VI 60-s schedule with a 2-s changeover delay, and write the Method section.
 
-## Installation
+No special wording is needed. Claude loads the plugin when the conversation turns to conditioning, schedules, or Method sections.
 
-1. Install the server from PyPI with `pip install operantkit-mcp` (Python 3.11 or newer). The `operantkit-mcp` command must be on your `PATH` when Claude Code starts.
-2. Add the marketplace and install the plugin:
+- **No FR or VI code made up on the spot.** Claude is told to leave random intervals and changeover delays to OperantKit, which is tested.
+- **Written, then always checked.** If an expression fails, Claude reads the error, fixes it, and checks again.
+- **Answers with numbers that were run.** Responses and reinforcers are counted by simulation.
+- **The words of the field.** Reinforcer, not "reward". Discriminative stimulus, not "trigger".
+- **Papers and logs, too.** Go between Method sections and schedules, or ask for a summary of a record.
+
+## Install it
 
 ```bash
+pip install operantkit-mcp
 claude plugin marketplace add OperantKit/claude-plugin
 claude plugin install operantkit@operantkit
 claude mcp list
 # plugin:operantkit:operantkit: operantkit-mcp  - ✔ Connected
 ```
 
-If `claude mcp list` shows `✘ Failed to connect — ENOENT: Executable not found in $PATH`, the skill is installed but Claude Code cannot find `operantkit-mcp`; activate the environment you installed it into before starting Claude Code.
+The server needs Python 3.11 or newer. If the last line says `ENOENT: Executable not found in $PATH`, activate the environment you installed the server into, and start Claude Code from there.
 
-## Usage
+To call the plugin yourself, type `/operantkit:operantkit`.
 
-Ask Claude about an experiment in your own words, for example *"Design a concurrent VI 30-s VI 60-s schedule with a 2-s changeover delay and write the Method section."* The skill is loaded when the conversation is about operant or respondent conditioning, reinforcement schedules, or Method sections; you can also call it directly with `/operantkit:operantkit`.
+## What Claude does when you ask
 
-With the skill, Claude is told to:
-
-1. write the schedule as one contingency-dsl expression and check it with `check_dsl`, then use the normalized form;
-2. not write its own random FR / VI series, changeover delay, or limited hold;
-3. check what the schedule delivers with `simulate`, and translate with `dsl_to_method` / `method_to_dsl`;
-4. record sessions as OKL (OperantKit Log) event logs and summarize or analyze them (post-reinforcement pauses, inter-response times, bouts, matching, cumulative records);
-5. use behavior-analytic terms (reinforcer, not "reward"; discriminative stimulus, not "trigger").
-
-See the [operantkit-mcp README](https://github.com/OperantKit/operantkit-mcp#tools) for the inputs and outputs of each tool.
-
-## What is included
-
-| Part | Path | Purpose |
+| Request | What Claude is told to do | What comes back |
 |---|---|---|
-| Skill `operantkit` | `skills/operantkit/SKILL.md` | What Claude reads when the skill is loaded: the steps above |
-| DSL quick reference | `skills/operantkit/reference.md` | Simple and compound schedules, modifiers, time units, annotations |
-| Examples | `skills/operantkit/examples.md` | FR, VI, concurrent VI VI with a changeover delay, multiple, chained, DRO, and the tool calls for each |
-| MCP server configuration | `.mcp.json` | Starts `operantkit-mcp` over standard input and output |
+| A concurrent schedule with a changeover delay | Write `Conc(VI 30-s, VI 60-s, COD=2-s)` and check it | The canonical form, with any error or warning |
+| How many reinforcers will there be? | Simulate the same expression | Responses and reinforcers on each lever |
+| Write the Method section | Turn the same expression into text | English in the style of JEAB, or Japanese in the style of J-ABA |
+| I want to use the procedure of this paper | Take the expression out of the Method section, and read what the tool missed | An expression that passed the check |
 
-`claude plugin details operantkit` reports that the skill adds about 200 tokens to every session and about 850 more each time it is used.
+All of these steps are written in plain text you can read, and you can rewrite them for your own lab.
 
-## Limitations
+| Part | What it does |
+|---|---|
+| [Skill](skills/operantkit/SKILL.md) | When and how to use OperantKit |
+| [Quick reference](skills/operantkit/reference.md) and [examples](skills/operantkit/examples.md) | How schedules are written |
+| [Server settings](.mcp.json) | Starting [operantkit-mcp](https://github.com/OperantKit/operantkit-mcp), which does the checking, the simulation, and the analysis |
 
-- **The plugin does not include the server.** `operantkit-mcp` is installed separately with pip and is found through `PATH`; the plugin configuration cannot point at a specific virtual environment.
-- **The simulated subject does not learn.** Simulations show what the schedule delivers to a subject that responds at a constant rate, not how an animal would behave. See the operantkit-mcp README for the other limits of the tools.
-- **Claude Code only.** Other assistants can use operantkit-mcp directly but not this plugin.
+## Good to know
 
-## Development
+- The plugin is a set of instructions to Claude. Check the expressions and numbers that matter yourself.
+- The simulated subject responds at a constant rate and does not learn. The simulation shows what the schedule delivers, not how an animal would behave.
+- In another assistant, register [operantkit-mcp](https://github.com/OperantKit/operantkit-mcp) directly.
 
-```bash
-claude plugin validate --strict .
-```
+To check a change to this plugin, run `claude plugin validate --strict .` in a clone.
 
-## License
-
-MIT. See [LICENSE](LICENSE).
+MIT License. See [LICENSE](LICENSE).

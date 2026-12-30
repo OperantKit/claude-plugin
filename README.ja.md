@@ -2,63 +2,55 @@
 
 :gb: [English README](README.md)
 
-Claude Code 用のプラグインです。オペラント条件づけやレスポンデント条件づけの実験について Claude と話すとき、Claude が [OperantKit](https://github.com/OperantKit) を使って強化スケジュールを設計・検査・シミュレーションできるようにします。入るものは 2 つです。[contingency-dsl](https://github.com/OperantKit/contingency-dsl) の記法 (例: `Conc(VI 30-s, VI 60-s, COD=2-s)`) を Claude に教え、自前のスケジュールのコードを書かずに OperantKit で検査するよう指示する skill と、[operantkit-mcp](https://github.com/OperantKit/operantkit-mcp) サーバを起動する設定です。
+**実験の言葉で頼めば、Claude がスケジュールを組んで走らせます。** 強化スケジュールを自前のコードで書く代わりに、OperantKit で設計・検査・シミュレーションするよう Claude に教える、Claude Code のプラグインです。
 
-- **Claude はスケジュールを 1 つの式で書き、検査にかけます。** 回答のたびに FR や VI のコードをその場で書くことはしません。
-- **シミュレーションと方法セクション (Method 節) の段落は OperantKit が作ります。** そのため数値も文面も再現できます。
-- **一度のインストールで**、Claude への指示とサーバの設定の両方が入ります。このリポジトリはプラグイン本体とその marketplace を兼ねます。
+> 切り替え遅延 2 秒の並立 VI 30 秒 VI 60 秒スケジュールを設計して、Method 節を書いて。
 
-## インストール
+特別な書き方は要りません。条件づけ・スケジュール・Method 節の話になると、Claude がプラグインを読み込みます。
 
-1. サーバを PyPI から `pip install operantkit-mcp` で入れます (Python 3.11 以上)。Claude Code の起動時に `operantkit-mcp` コマンドが `PATH` 上にある必要があります。
-2. marketplace を追加し、プラグインを入れます:
+- **FR や VI を、その場で書かせない。** 間隔の乱数も切り替え遅延も、試験のある OperantKit に任せるよう指示します。
+- **書いたら、必ず検査。** 式が通らなければ、エラーを読んで直し、もう一度検査します。
+- **答えに、走らせた数を。** 反応と強化子の回数は、シミュレーションで数えます。
+- **分野の言葉で話す。** 「報酬」でなく強化子、「きっかけ」でなく弁別刺激。
+- **論文にも、ログにも。** Method 節とスケジュールの行き来も、記録の要約も頼めます。
+
+## 入れる
 
 ```bash
+pip install operantkit-mcp
 claude plugin marketplace add OperantKit/claude-plugin
 claude plugin install operantkit@operantkit
 claude mcp list
 # plugin:operantkit:operantkit: operantkit-mcp  - ✔ Connected
 ```
 
-`claude mcp list` が `✘ Failed to connect — ENOENT: Executable not found in $PATH` と表示する場合、skill は入っていますが、Claude Code が `operantkit-mcp` を見つけられていません。インストールした環境を有効にしてから Claude Code を起動してください。
+サーバには Python 3.11 以上が要ります。最後の行に `ENOENT: Executable not found in $PATH` と出たら、サーバを入れた環境を有効にして、そこから Claude Code を起動してください。
 
-## 使い方
+自分から呼ぶときは `/operantkit:operantkit` と打ちます。
 
-実験について普段の言葉で Claude に尋ねます。例: 「切り替え遅延 2 秒の並立 VI 30 秒 VI 60 秒スケジュールを設計して、方法セクションを書いて」。会話がオペラント条件づけ・レスポンデント条件づけ・強化スケジュール・方法セクションに関するものになると skill が読み込まれます。`/operantkit:operantkit` で直接呼ぶこともできます。
+## 頼んだあとに、Claude がすること
 
-skill によって、Claude は次のように指示されます:
-
-1. スケジュールを contingency-dsl の式 1 つで書いて `check_dsl` で検査し、以後は正規化された形を使う
-2. FR / VI の乱数列・切り替え遅延・制限時間を自分で書かない
-3. スケジュールが何を提示するかを `simulate` で確かめ、`dsl_to_method` / `method_to_dsl` で変換する
-4. セッションを OKL (OperantKit Log) 形式のイベントログに記録し、要約・分析する (強化後休止、反応間時間、反応バウト、マッチング、累積記録)
-5. 日常語の言い換えではなく行動分析学の用語 (強化子、弁別刺激) を使う
-
-各道具の入力と出力は [operantkit-mcp の README](https://github.com/OperantKit/operantkit-mcp#tools) を参照してください。
-
-## 同梱物
-
-| 部品 | パス | 役割 |
+| 頼みごと | Claude への指示 | 返るもの |
 |---|---|---|
-| skill `operantkit` | `skills/operantkit/SKILL.md` | skill が読み込まれたときに Claude が読む指示。上の手順 |
-| DSL 早見表 | `skills/operantkit/reference.md` | 単一・複合スケジュール、修飾子、時間の単位、注釈 |
-| 例 | `skills/operantkit/examples.md` | FR、VI、切り替え遅延付きの並立 VI VI、多元、連鎖、DRO と、それぞれの道具の呼び出し |
-| MCP サーバの設定 | `.mcp.json` | `operantkit-mcp` を標準入出力で起動する |
+| 切り替え遅延つきの並立スケジュールを | `Conc(VI 30-s, VI 60-s, COD=2-s)` と書いて検査する | 正規の形と、エラーか警告 |
+| どれくらい強化子が出る? | 同じ式をシミュレーションする | レバーごとの反応と強化子の回数 |
+| Method 節を書いて | 同じ式を文章にする | JEAB の英語か、日本行動分析学会の日本語 |
+| この論文の手続きを使いたい | Method 節から式を取り出し、読めなかった部分を自分で読んで補う | 検査を通った式 |
 
-`claude plugin details operantkit` によると、skill は毎セッション約 200 トークン、使われるたびにさらに約 850 トークンを追加します。
+この手順は、すべて読める文章で書いてあります。気に入らなければ、自分の研究室向けに書き換えられます。
 
-## 制限
+| 部品 | 働き |
+|---|---|
+| [skill](skills/operantkit/SKILL.md) | OperantKit をいつ、どう使うか |
+| [早見表](skills/operantkit/reference.md)と[例](skills/operantkit/examples.md) | スケジュールの書き方 |
+| [サーバの設定](.mcp.json) | 検査・シミュレーション・分析をする [operantkit-mcp](https://github.com/OperantKit/operantkit-mcp) の起動 |
 
-- **プラグインにサーバは含まれません。** `operantkit-mcp` は pip で別に入れ、`PATH` から探されます。プラグインの設定で特定の仮想環境を指すことはできません。
-- **模擬被験体は学習しません。** シミュレーションが示すのは、一定の率で反応する被験体にスケジュールが何を提示するかであって、動物がどう振る舞うかではありません。道具のその他の制限は operantkit-mcp の README を参照してください。
-- **Claude Code 専用です。** 他のアシスタントは operantkit-mcp を直接使えますが、このプラグインは使えません。
+## 知っておくこと
 
-## 開発
+- プラグインは Claude への指示です。大事な式と数字は、自分でも確かめてください。
+- 模擬の被験体は一定の率で反応し、学習しません。分かるのはスケジュールが何を出すかで、動物がどう振る舞うかではありません。
+- ほかのアシスタントでは、[operantkit-mcp](https://github.com/OperantKit/operantkit-mcp) を直接登録します。
 
-```bash
-claude plugin validate --strict .
-```
+プラグインを変えたときは、clone した中で `claude plugin validate --strict .` を実行して確かめます。
 
-## ライセンス
-
-MIT。[LICENSE](LICENSE) を参照してください。
+MIT ライセンスです。[LICENSE](LICENSE) を参照してください。
