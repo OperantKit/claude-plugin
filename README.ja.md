@@ -28,6 +28,20 @@ claude mcp list
 
 自分から呼ぶときは `/operantkit:operantkit` と打ちます。
 
+### Codex に入れる
+
+Codex も、このリポジトリから同じプラグインを読み込みます。
+
+```bash
+pip install operantkit-mcp
+codex plugin marketplace add OperantKit/claude-plugin
+codex plugin add operantkit@operantkit
+codex mcp list
+# operantkit  operantkit-mcp  ...  enabled
+```
+
+`enabled` は登録されたという意味で、サーバが起動したことは示しません。サーバを入れた環境から Codex を起動してください。
+
 ## 頼んだあとに、Claude がすること
 
 | 頼みごと | Claude への指示 | 返るもの |
@@ -49,7 +63,7 @@ claude mcp list
 
 - プラグインは Claude への指示です。大事な式と数字は、自分でも確かめてください。
 - 模擬の被験体は一定の率で反応し、学習しません。分かるのはスケジュールが何を出すかで、動物がどう振る舞うかではありません。
-- ほかのアシスタントでは、[operantkit-mcp](https://github.com/OperantKit/operantkit-mcp) を直接登録します。
+- Claude Code と Codex 以外のアシスタントでは、[operantkit-mcp](https://github.com/OperantKit/operantkit-mcp) を直接登録します。
 
 プラグインを変えたときは、clone した中で `claude plugin validate --strict .` を実行して確かめます。
 

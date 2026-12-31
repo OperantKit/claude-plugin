@@ -28,6 +28,20 @@ The server needs Python 3.11 or newer. If the last line says `ENOENT: Executable
 
 To call the plugin yourself, type `/operantkit:operantkit`.
 
+### In Codex
+
+Codex reads the same plugin from this repository.
+
+```bash
+pip install operantkit-mcp
+codex plugin marketplace add OperantKit/claude-plugin
+codex plugin add operantkit@operantkit
+codex mcp list
+# operantkit  operantkit-mcp  ...  enabled
+```
+
+`enabled` means the server is registered, not that it has started. Start Codex from the environment you installed the server into.
+
 ## What Claude does when you ask
 
 | Request | What Claude is told to do | What comes back |
@@ -49,7 +63,7 @@ All of these steps are written in plain text you can read, and you can rewrite t
 
 - The plugin is a set of instructions to Claude. Check the expressions and numbers that matter yourself.
 - The simulated subject responds at a constant rate and does not learn. The simulation shows what the schedule delivers, not how an animal would behave.
-- In another assistant, register [operantkit-mcp](https://github.com/OperantKit/operantkit-mcp) directly.
+- In an assistant other than Claude Code and Codex, register [operantkit-mcp](https://github.com/OperantKit/operantkit-mcp) directly.
 
 To check a change to this plugin, run `claude plugin validate --strict .` in a clone.
 
