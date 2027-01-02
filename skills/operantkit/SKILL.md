@@ -38,10 +38,10 @@ Use behavior-analytic terms: reinforcer (not "reward"), discriminative stimulus 
 
 ## 7. Install
 
-Python 3.11 or newer. This installs the MCP server used by this plugin (`operantkit-mcp`) and the full library set with the `operant` command (`operantkit`):
+Python 3.11 or newer. This installs the MCP server used by this plugin (`operantkit-mcp`) and the full library set with the `operantkit-py` command (`operantkit-py`):
 
 ```bash
-pip install operantkit-mcp operantkit
+pip install operantkit-mcp operantkit-py
 ```
 
 Each package publishes an `llms.txt`, for example:
